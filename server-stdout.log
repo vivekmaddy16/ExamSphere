@@ -1,0 +1,5 @@
+NVIDIA DeepSeek proxy server running on http://localhost:3000
+API key configured: YES
+Proxy timeout: 180000ms
+Reasoning effort: none
+[proxy] /api/generate model=deepseek-ai/deepseek-v4-flash messages=2 max_tokens=128

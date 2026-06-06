@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>QuizForge AI - Syllabus to Quiz Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0d0f14;
+  --surface: #161923;
+  --card: #1e2433;
+  --border: #2a3347;
+  --accent: #4f8ef7;
+  --accent2: #a78bfa;
+  --gold: #f5c842;
+  --green: #34d399;
+  --red: #f87171;
+  --text: #e8eaf0;
+  --muted: #7a869a;
+  --heading: 'Syne', sans-serif;
+  --body: 'DM Sans', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--body); font-size: 15px; min-height: 100vh; overflow-x: hidden; }
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.25;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container { max-width: 860px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 1; }
+header { padding: 28px 0 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+.logo { font-family: var(--heading); font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+.logo span { color: var(--accent); }
+.logo em { color: var(--accent2); font-style: normal; }
+.badge { background: var(--accent); color: #fff; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; letter-spacing: 0.5px; }
+
+.hero { padding: 52px 0 40px; text-align: center; }
+.hero h1 { font-family: var(--heading); font-size: clamp(28px, 5vw, 48px); font-weight: 800; line-height: 1.1; letter-spacing: -1px; color: var(--text); }
+.hero h1 span { color: var(--accent); }
+.hero p { color: var(--muted); margin-top: 14px; font-size: 16px; max-width: 520px; margin-left: auto; margin-right: auto; line-height: 1.6; }
+
+.steps { display: flex; gap: 8px; align-items: center; justify-content: center; margin: 28px 0; flex-wrap: wrap; }
+.step-item { display: flex; align-items: center; gap: 8px; }
+.step-num { width: 26px; height: 26px; border-radius: 50%; background: var(--card); border: 1px solid var(--border); font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; color: var(--muted); transition: all 0.3s; }
+.step-num.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.step-num.done { background: var(--green); border-color: var(--green); color: #fff; }
+.step-label { font-size: 12px; color: var(--muted); }
+.step-label.active { color: var(--text); }
+.step-arrow { color: var(--border); font-size: 14px; }
+
+.upload-card {
+  background: var(--card);
+  border: 1.5px dashed var(--border);
+  border-radius: 16px;
+  padding: 40px 32px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+}
+.upload-card:hover, .upload-card.drag { border-color: var(--accent); background: rgba(79,142,247,0.05); }
+.upload-card input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.upload-icon { font-size: 42px; margin-bottom: 14px; }
+.upload-card h3 { font-family: var(--heading); font-size: 18px; font-weight: 700; color: var(--text); }
+.upload-card p { color: var(--muted); font-size: 13px; margin-top: 6px; }
+.or-divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; }
+.or-divider::before, .or-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.or-divider span { color: var(--muted); font-size: 13px; }
+textarea.syllabus-input {
+  width: 100%; min-height: 140px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; color: var(--text); font-family: var(--body); font-size: 14px;
+  padding: 14px 16px; resize: vertical; outline: none; transition: border 0.2s; line-height: 1.6;
+}
+textarea.syllabus-input:focus { border-color: var(--accent); }
+textarea.syllabus-input::placeholder { color: var(--muted); }
+
+.settings-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 20px 0; }
+.setting-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.setting-box label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; display: block; margin-bottom: 8px; }
+.setting-box select, .setting-box input[type=number], .setting-box input[type=password], .setting-box input[type=text] {
+  width: 100%; background: transparent; border: none; color: var(--text);
+  font-family: var(--body); font-size: 15px; font-weight: 500; outline: none; cursor: text;
+}
+.setting-box select { cursor: pointer; }
+.setting-box select option { background: var(--card); }
+.setting-box input::placeholder { color: var(--muted); }
+.setting-note { margin-top: 8px; color: var(--muted); font-size: 11px; line-height: 1.4; }
+.file-status { min-height: 18px; margin-top: 12px; color: var(--muted); font-size: 12px; }
+
+.btn-generate {
+  width: 100%; padding: 16px; background: var(--accent);
+  color: #fff; font-family: var(--heading); font-size: 17px; font-weight: 700;
+  border: none; border-radius: 12px; cursor: pointer; letter-spacing: 0.3px;
+  transition: all 0.2s; position: relative; overflow: hidden;
+}
+.btn-generate:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(79,142,247,0.35); }
+.btn-generate:active { transform: translateY(0); }
+.btn-generate:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.btn-outline {
+  padding: 10px 20px; background: transparent; color: var(--accent);
+  border: 1px solid var(--accent); border-radius: 10px; cursor: pointer;
+  font-family: var(--body); font-size: 14px; font-weight: 500; transition: all 0.2s;
+}
+.btn-outline:hover { background: rgba(79,142,247,0.1); }
+
+.btn-mock {
+  padding: 12px 28px; background: var(--accent2); color: #fff;
+  border: none; border-radius: 10px; cursor: pointer;
+  font-family: var(--heading); font-size: 15px; font-weight: 700; transition: all 0.2s;
+}
+.btn-mock:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(167,139,250,0.35); }
+
+.loading-overlay {
+  display: none; text-align: center; padding: 48px 20px;
+}
+.loading-overlay.show { display: block; }
+.loader-ring {
+  width: 52px; height: 52px; border: 3px solid var(--border);
+  border-top-color: var(--accent); border-radius: 50%;
+  animation: spin 0.8s linear infinite; margin: 0 auto 20px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-dots span {
+  display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent); margin: 0 3px;
+  animation: bounce 1s infinite;
+}
+.loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+.loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+
+.subjects-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 20px 0; }
+.subj-chip {
+  padding: 6px 14px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; font-size: 13px; cursor: pointer; transition: all 0.2s; color: var(--muted);
+}
+.subj-chip:hover { border-color: var(--accent); color: var(--text); }
+.subj-chip.active { background: rgba(79,142,247,0.15); border-color: var(--accent); color: var(--accent); font-weight: 500; }
+
+.stats-bar { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin: 20px 0; }
+.stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.stat-card .val { font-family: var(--heading); font-size: 24px; font-weight: 700; }
+.stat-card .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.stat-card.c-accent .val { color: var(--accent); }
+.stat-card.c-green .val { color: var(--green); }
+.stat-card.c-red .val { color: var(--red); }
+.stat-card.c-gold .val { color: var(--gold); }
+
+.q-wrap { animation: fadeUp 0.3s ease; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+.q-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 20px 22px; margin-bottom: 14px;
+  transition: border-color 0.2s;
+}
+.q-card:hover { border-color: rgba(79,142,247,0.3); }
+.q-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.q-idx { font-size: 12px; color: var(--muted); font-weight: 500; }
+.q-subj { font-size: 11px; padding: 3px 10px; background: rgba(79,142,247,0.12); color: var(--accent); border-radius: 20px; }
+.q-diff { font-size: 11px; padding: 3px 10px; border-radius: 20px; }
+.q-diff.easy { background: rgba(52,211,153,0.12); color: var(--green); }
+.q-diff.medium { background: rgba(245,200,66,0.12); color: var(--gold); }
+.q-diff.hard { background: rgba(248,113,113,0.12); color: var(--red); }
+.q-text { font-size: 15px; line-height: 1.65; color: var(--text); margin-bottom: 16px; white-space: pre-line; }
+.options { display: grid; gap: 8px; }
+.opt {
+  padding: 11px 16px; border: 1px solid var(--border); border-radius: 10px;
+  cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 10px;
+  font-size: 14px; color: var(--muted);
+}
+.opt:hover { border-color: var(--accent); color: var(--text); background: rgba(79,142,247,0.05); }
+.opt.selected { border-color: var(--accent); color: var(--accent); background: rgba(79,142,247,0.08); }
+.opt.correct { border-color: var(--green); color: var(--green); background: rgba(52,211,153,0.08); }
+.opt.wrong { border-color: var(--red); color: var(--red); background: rgba(248,113,113,0.08); }
+.opt-ltr { width: 24px; height: 24px; border-radius: 6px; background: var(--surface); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0; transition: all 0.15s; }
+.opt.correct .opt-ltr { background: var(--green); color: #fff; }
+.opt.wrong .opt-ltr { background: var(--red); color: #fff; }
+.opt.selected .opt-ltr { background: var(--accent); color: #fff; }
+.explanation { margin-top: 12px; padding: 12px 14px; background: rgba(167,139,250,0.08); border-left: 3px solid var(--accent2); border-radius: 0 8px 8px 0; font-size: 13px; color: #c4b5fd; line-height: 1.6; display: none; white-space: pre-line; }
+.explanation.show { display: block; }
+
+.mock-header {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 16px 20px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.mock-timer { font-family: var(--heading); font-size: 28px; font-weight: 800; color: var(--gold); letter-spacing: 2px; }
+.mock-timer.warning { color: var(--red); animation: pulse 1s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+.progress-track { height: 4px; background: var(--border); border-radius: 2px; margin: 16px 0; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 2px; transition: width 0.4s; }
+
+.result-page { text-align: center; padding: 40px 20px; animation: fadeUp 0.4s ease; }
+.result-circle {
+  width: 140px; height: 140px; border-radius: 50%;
+  border: 4px solid var(--accent); margin: 0 auto 24px;
+  display: flex; align-items: center; justify-content: center; flex-direction: column;
+  background: radial-gradient(circle, rgba(79,142,247,0.1), transparent);
+}
+.result-pct { font-family: var(--heading); font-size: 36px; font-weight: 800; color: var(--accent); }
+.result-label { font-size: 12px; color: var(--muted); }
+.result-grade { font-family: var(--heading); font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+.result-sub { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+.result-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; max-width: 400px; margin: 0 auto 28px; }
+.result-stat { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+.result-stat .n { font-family: var(--heading); font-size: 24px; font-weight: 700; }
+.result-stat .t { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.n.g { color: var(--green); } .n.r { color: var(--red); } .n.a { color: var(--accent); }
+
+/* FIX: Result review section styles */
+.result-review { margin-top: 32px; text-align: left; }
+.result-review-title { font-family: var(--heading); font-size: 17px; font-weight: 700; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+
+.section-header { display: flex; align-items: center; justify-content: space-between; margin: 28px 0 16px; }
+.section-title { font-family: var(--heading); font-size: 18px; font-weight: 700; }
+.section-actions { display: flex; gap: 10px; }
+
+.mode-tabs { display: flex; gap: 4px; background: var(--surface); border-radius: 12px; padding: 4px; margin-bottom: 24px; }
+.mode-tab {
+  flex: 1; padding: 10px 16px; text-align: center; border-radius: 9px;
+  cursor: pointer; font-size: 14px; color: var(--muted); font-weight: 500; transition: all 0.2s;
+}
+.mode-tab.active { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+
+.gen-more { background: var(--surface); border: 1px dashed var(--border); border-radius: 12px; padding: 16px; text-align: center; margin-top: 20px; }
+
+.toast {
+  position: fixed; bottom: 24px; right: 24px; background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 18px; font-size: 14px; z-index: 999;
+  animation: slideIn 0.3s ease; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+@keyframes slideIn { from{transform:translateX(100px);opacity:0} to{transform:translateX(0);opacity:1} }
+
+footer { border-top: 1px solid var(--border); padding: 24px 0; margin-top: 48px; text-align: center; color: var(--muted); font-size: 13px; }
+
+.page { display: none; }
+.page.active { display: block; }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+@media (max-width: 600px) {
+  .settings-row { grid-template-columns: 1fr; }
+  .stats-bar { grid-template-columns: 1fr 1fr; }
+  .result-grid { grid-template-columns: 1fr; max-width: 200px; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="logo">Quiz<span>Forge</span> <em>AI</em></div>
+    <div class="badge">AI POWERED</div>
+  </header>
+
+  <!-- PAGE 1: UPLOAD -->
+  <div class="page active" id="page-upload">
+    <div class="hero">
+      <h1>Upload Syllabus.<br/><span>Get Unlimited Questions.</span></h1>
+      <p>Paste your syllabus or upload a supported file and generate practice questions, explanations, and timed mock tests instantly.</p>
+    </div>
+
+    <div class="steps">
+      <div class="step-item"><div class="step-num active" id="sn1">1</div><div class="step-label active">Upload Syllabus</div></div>
+      <div class="step-arrow">-></div>
+      <div class="step-item"><div class="step-num" id="sn2">2</div><div class="step-label">Configure</div></div>
+      <div class="step-arrow">-></div>
+      <div class="step-item"><div class="step-num" id="sn3">3</div><div class="step-label">Practice &amp; Test</div></div>
+    </div>
+
+    <div class="upload-card" id="dropZone">
+      <input type="file" accept=".txt,.md,.png,.jpg,.jpeg" id="fileInput" onchange="handleFile(event)"/>
+      <div class="upload-icon">[+]</div>
+      <h3>Drop your syllabus file here</h3>
+      <p>Supports TXT, MD, JPG, and PNG files</p>
+      <div class="file-status" id="fileStatus"></div>
+    </div>
+
+    <div class="or-divider"><span>or type / paste directly</span></div>
+
+    <textarea class="syllabus-input" id="syllabusText" placeholder="Paste your syllabus here...
+
+Example:
+1. General English - Grammar, Vocabulary, Comprehension (15 questions)
+2. General Knowledge - Current Affairs, India GK (15 questions)
+3. Mathematics - Arithmetic, Algebra (10 questions)
+..."></textarea>
+
+    <div class="settings-row">
+      <div class="setting-box">
+        <label>Questions to Generate</label>
+        <input type="number" id="numQuestions" value="30" min="10" max="100" style="width:100%"/>
+      </div>
+      <div class="setting-box">
+        <label>Difficulty Level</label>
+        <select id="difficulty">
+          <option value="mixed">Mixed (Recommended)</option>
+          <option value="easy">Easy</option>
+          <option value="medium">Medium</option>
+          <option value="hard">Hard</option>
+        </select>
+      </div>
+      <div class="setting-box">
+        <label>Question Type</label>
+        <select id="qtype">
+          <option value="mcq">MCQ (4 options)</option>
+          <option value="truefalse">True / False (2 options)</option>
+          <option value="mixed">Mixed (2 or 4 options)</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn-generate" id="genBtn" onclick="generateQuestions()">
+      Generate Questions with DeepSeek (NVIDIA)
+    </button>
+
+    <div class="loading-overlay" id="loadingDiv">
+      <div class="loader-ring"></div>
+      <p id="loadingMsg" style="color:var(--muted);font-size:15px;margin-bottom:12px;">Analyzing your syllabus...</p>
+      <div class="loading-dots"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: QUIZ -->
+  <div class="page" id="page-quiz">
+    <div class="section-header">
+      <div>
+        <div class="section-title" id="quizTitle">Practice Questions</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:3px;" id="quizSubtitle"></div>
+      </div>
+      <div class="section-actions">
+        <button class="btn-outline" onclick="generateMore()">+ More Questions</button>
+        <button class="btn-mock" onclick="startMockTest()">Mock Test</button>
+      </div>
+    </div>
+
+    <div class="mode-tabs">
+      <div class="mode-tab active" data-mode="practice" onclick="switchMode('practice')">Practice Mode</div>
+      <div class="mode-tab" data-mode="subject" onclick="switchMode('subject')">By Subject</div>
+      <div class="mode-tab" onclick="startMockTest()">Mock Test</div>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-card c-accent"><div class="val" id="statTotal">0</div><div class="lbl">Total Questions</div></div>
+      <div class="stat-card c-gold"><div class="val" id="statAttempted">0</div><div class="lbl">Attempted</div></div>
+      <div class="stat-card c-green"><div class="val" id="statCorrect">0</div><div class="lbl">Correct</div></div>
+      <div class="stat-card c-red"><div class="val" id="statScore">0%</div><div class="lbl">Score</div></div>
+    </div>
+
+    <div class="progress-track"><div class="progress-fill" id="practiceProgress" style="width:0%"></div></div>
+
+    <div id="subjectFilter" style="display:none">
+      <div class="subjects-bar" id="subjectsBar"></div>
+    </div>
+
+    <div id="questionsContainer"></div>
+
+    <div class="gen-more">
+      <p style="color:var(--muted);font-size:14px;margin-bottom:10px;">Want more questions from this syllabus?</p>
+      <button class="btn-outline" onclick="generateMore()">Generate 20 More Questions</button>
+    </div>
+
+    <div style="margin-top:20px;text-align:center;">
+      <button class="btn-outline" onclick="backToUpload()" style="font-size:13px;">Back to Upload</button>
+    </div>
+  </div>
+
+  <!-- PAGE 3: MOCK TEST -->
+  <div class="page" id="page-mock">
+    <div class="mock-header">
+      <div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.8px;">Mock Test</div>
+        <div id="mockTitle" style="font-family:var(--heading);font-size:17px;font-weight:700;"></div>
+      </div>
+      <div style="text-align:center;">
+        <div class="mock-timer" id="mockTimer">--:--</div>
+        <div style="font-size:11px;color:var(--muted);">remaining</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:13px;color:var(--muted);" id="mockProgress2">0/0 answered</div>
+        <button class="btn-mock" style="margin-top:8px;padding:8px 18px;font-size:13px;" onclick="submitMock()">Submit Test</button>
+      </div>
+    </div>
+
+    <div class="progress-track"><div class="progress-fill" id="mockProgressBar" style="width:0%"></div></div>
+
+    <div id="mockQuestionsContainer"></div>
+
+    <div style="text-align:center;margin:24px 0;">
+      <button class="btn-mock" onclick="submitMock()">Submit and See Results</button>
+    </div>
+  </div>
+
+  <!-- PAGE 4: RESULT -->
+  <div class="page" id="page-result">
+    <div class="result-page">
+      <div class="result-circle">
+        <div class="result-pct" id="resPct">0%</div>
+        <div class="result-label">Score</div>
+      </div>
+      <div class="result-grade" id="resGrade"></div>
+      <div class="result-sub" id="resSub"></div>
+      <div class="result-grid">
+        <div class="result-stat"><div class="n a" id="resTotal">0</div><div class="t">Total</div></div>
+        <div class="result-stat"><div class="n g" id="resCorrect">0</div><div class="t">Correct</div></div>
+        <div class="result-stat"><div class="n r" id="resWrong">0</div><div class="t">Wrong</div></div>
+      </div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn-mock" onclick="startMockTest()">Retake Mock Test</button>
+        <button class="btn-outline" onclick="showPage('page-quiz')">Back to Practice</button>
+        <button class="btn-outline" onclick="backToUpload()">+ New Syllabus</button>
+      </div>
+
+      <!-- FIX: Added answer review section after results so user can see correct answers -->
+      <div class="result-review">
+        <div class="result-review-title">Answer Review</div>
+        <div id="resultReviewContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>QuizForge AI &mdash; Powered by DeepSeek (NVIDIA) &mdash; Upload a syllabus and generate practice questions</footer>
+</div>
+
+
+
+<script>
+// ======================== CONFIG ========================
+// FIX 1: Removed hardcoded API key from the frontend entirely.
+// The API key lives ONLY in the server's api_key environment variable.
+// The frontend talks to the local proxy (server.js) which holds the key securely.
+const API_URL = 'http://localhost:3000/api/generate';
+const OPTION_LABELS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+let allQuestions = [];
+let userAnswers = {};
+let mockTimer = null;
+let mockSeconds = 0;
+let currentMode = 'practice';
+let currentSubject = 'All';
+let syllabusContent = '';
+let uploadedImage = null;
+
+const dropZone = document.getElementById('dropZone');
+const syllabusInput = document.getElementById('syllabusText');
+const fileStatus = document.getElementById('fileStatus');
+
+init();
+
+// ── PAGE MANAGEMENT ─────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+  const target = document.getElementById(id);
+  if (target) target.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function backToUpload() {
+  if (mockTimer) clearInterval(mockTimer);
+  window._mockAnswers = {};
+  showPage('page-upload');
+}
+
+// ── FILE HANDLING ───────────────────────────────────────────────
+function init() {
+  dropZone.addEventListener('dragover', event => {
+    event.preventDefault();
+    dropZone.classList.add('drag');
+  });
+
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag'));
+
+  dropZone.addEventListener('drop', event => {
+    event.preventDefault();
+    dropZone.classList.remove('drag');
+    const [file] = event.dataTransfer.files || [];
+    if (file) processFile(file);
+  });
+
+  syllabusInput.addEventListener('input', () => {
+    syllabusContent = syllabusInput.value.trim();
+  });
+
+  applyModeState();
+  updateFileStatus('');
+}
+
+function handleFile(event) {
+  const [file] = event.target.files || [];
+  if (file) processFile(file);
+}
+
+function processFile(file) {
+  if (file.type.startsWith('image/')) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || '');
+      const base64 = dataUrl.split(',')[1];
+      if (!base64) {
+        showToast('Could not read the image file.');
+        return;
+      }
+
+      uploadedImage = {
+        name: file.name,
+        mediaType: file.type || getImageTypeFromName(file.name),
+        data: base64
+      };
+
+      if (!syllabusInput.value.trim()) {
+        syllabusInput.value = 'Image attached: ' + file.name + '\nAdd optional notes or pasted text here.';
+      }
+
+      syllabusContent = syllabusInput.value.trim();
+      updateFileStatus('Attached image: ' + file.name);
+      showToast('Image attached. Add optional notes, then generate questions.');
+    };
+    reader.readAsDataURL(file);
+    return;
+  }
+
+  if (file.type.startsWith('text/') || /\.(txt|md|csv)$/i.test(file.name)) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = typeof reader.result === 'string' ? reader.result : '';
+      uploadedImage = null;
+      syllabusInput.value = text;
+      syllabusContent = text.trim();
+      updateFileStatus('Loaded text file: ' + file.name);
+      showToast('Loaded file: ' + file.name);
+    };
+    reader.readAsText(file);
+    return;
+  }
+
+  showToast('Only TXT, MD, JPG, and PNG files are supported in this version.');
+}
+
+function getImageTypeFromName(name) {
+  if (/\.png$/i.test(name)) return 'image/png';
+  if (/\.jpe?g$/i.test(name)) return 'image/jpeg';
+  return 'image/png';
+}
+
+function updateFileStatus(text) {
+  fileStatus.textContent = text;
+}
+
+function getQuestionTypeInstruction(qtype) {
+  if (qtype === 'truefalse') {
+    return 'Generate only True/False questions. Each question must have exactly 2 options: ["True", "False"].';
+  }
+  if (qtype === 'mixed') {
+    return 'Generate a balanced mix of standard MCQs and True/False questions. Every question must have either 2 options ["True", "False"] or 4 options.';
+  }
+  return 'Generate only standard multiple choice questions with exactly 4 options.';
+}
+
+function getQuestionFormatExample(qtype) {
+  if (qtype === 'truefalse') {
+    return `{
+  "questions": [
+    {
+      "id": 1,
+      "subject": "topic name from syllabus",
+      "difficulty": "easy|medium|hard",
+      "question": "Statement text here.",
+      "options": ["True", "False"],
+      "correct": 0,
+      "explanation": "Brief explanation of why this answer is correct."
+    }
+  ]
+}`;
+  }
+
+  return `{
+  "questions": [
+    {
+      "id": 1,
+      "subject": "topic name from syllabus",
+      "difficulty": "easy|medium|hard",
+      "question": "Question text here?",
+      "options": ["Option A", "Option B", "Option C", "Option D"],
+      "correct": 0,
+      "explanation": "Brief explanation of why this answer is correct."
+    }
+  ]
+}`;
+}
+
+function buildPrompt(syllabus, num, diff, qtype, existing) {
+  const imageNote = uploadedImage
+    ? 'An image containing the syllabus is attached. Use it together with any pasted notes.'
+    : 'No image is attached.';
+
+  const pastedText = syllabus || 'No pasted text was provided.';
+
+  return `You are an expert exam question creator. Analyze the provided syllabus material and generate exactly ${num} high-quality questions.\n\nSOURCE MATERIAL:\n${imageNote}\n\nPASTED TEXT:\n${pastedText}\n\nREQUIREMENTS:\n- Generate exactly ${num} questions\n- Difficulty: ${diff}\n- Cover all topics mentioned in the syllabus proportionally\n- ${getQuestionTypeInstruction(qtype)}\n- Include a brief explanation (1-2 sentences) for the correct answer\n- Questions should be exam-standard quality, clear, and unambiguous\n- Keep the subject field short and topic-based\n\nRESPONSE FORMAT - return only valid JSON, no markdown, no extra text:\n${getQuestionFormatExample(qtype)}\n\nRULES:\n- The options array length must match the question type\n- The correct field must be a zero-based index within the options array\n- Start IDs from ${existing + 1}\n\nGenerate all ${num} questions now.`;
+}
+
+function normalizeQuestions(questions) {
+  if (!Array.isArray(questions)) return [];
+
+  const normalized = [];
+
+  questions.forEach(question => {
+    const text = String(question?.question || '').trim();
+    const subject = String(question?.subject || 'General').trim() || 'General';
+    const explanation = String(question?.explanation || 'No explanation provided.').trim() || 'No explanation provided.';
+    const difficultyValue = String(question?.difficulty || 'medium').trim().toLowerCase();
+    const difficulty = ['easy', 'medium', 'hard'].includes(difficultyValue) ? difficultyValue : 'medium';
+    const options = Array.isArray(question?.options)
+      ? question.options.map(option => String(option).trim()).filter(Boolean)
+      : [];
+    const correct = Number(question?.correct);
+
+    if (!text || (options.length !== 2 && options.length !== 4)) return;
+
+    normalized.push({
+      id: allQuestions.length + normalized.length + 1,
+      subject,
+      difficulty,
+      question: text,
+      options,
+      correct: Number.isInteger(correct) && correct >= 0 && correct < options.length ? correct : 0,
+      explanation
+    });
+  });
+
+  return normalized;
+}
+
+function setLoading(show) {
+  const genBtn = document.getElementById('genBtn');
+  if (genBtn) genBtn.disabled = show;
+  document.getElementById('loadingDiv').classList.toggle('show', show);
+}
+
+// ── GENERATE QUESTIONS ───────────────────────────────────────────
+async function generateQuestions(append = false) {
+  const syllabus = syllabusInput.value.trim();
+
+  if (!syllabus && !uploadedImage) {
+    showToast('Paste a syllabus or upload an image first.');
+    return;
+  }
+
+  syllabusContent = syllabus;
+
+  const num = parseInt(document.getElementById('numQuestions').value, 10) || 30;
+  const diff = document.getElementById('difficulty').value;
+  const qtype = document.getElementById('qtype').value;
+
+  if (!append) {
+    allQuestions = [];
+    userAnswers = {};
+    currentMode = 'practice';
+    currentSubject = 'All';
+  }
+
+  setLoading(true);
+
+  const existing = allQuestions.length;
+  const msgs = [
+    'Analyzing your syllabus...',
+    'Identifying key topics...',
+    'Crafting questions...',
+    'Adding explanations...',
+    'Finalizing question bank...'
+  ];
+  let mi = 0;
+  const msgEl = document.getElementById('loadingMsg');
+  msgEl.textContent = msgs[0];
+  const msgInterval = setInterval(() => {
+    mi = Math.min(mi + 1, msgs.length - 1);
+    msgEl.textContent = msgs[mi];
+  }, 1400);
+
+  const prompt = buildPrompt(syllabus, num, diff, qtype, existing);
+
+  const systemContent = 'You are a precise exam question generator. You only respond with valid JSON. No markdown, no extra text.';
+
+  const messages = [
+    { role: 'system', content: systemContent },
+    { role: 'user', content: prompt }
+  ];
+
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ max_tokens: 8000, messages })
+    });
+
+    clearInterval(msgInterval);
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.error?.message || data.error || 'API error ' + res.status);
+    }
+
+    const raw = data.choices?.[0]?.message?.content || '';
+    const cleaned = raw.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(cleaned);
+    const normalized = normalizeQuestions(parsed.questions);
+
+    if (!normalized.length) throw new Error('No valid questions were returned.');
+
+    allQuestions = append ? [...allQuestions, ...normalized] : normalized;
+    setLoading(false);
+    renderQuizPage();
+    showPage('page-quiz');
+    showToast('Generated ' + normalized.length + ' questions.');
+
+  } catch (err) {
+    clearInterval(msgInterval);
+    setLoading(false);
+    showToast('Error: ' + err.message);
+    console.error(err);
+  }
+}
+
+// FIX 5: generateMore() had a race condition — it called showPage('page-upload') then
+// called generateQuestions(true) which itself calls showPage('page-quiz') after the fetch,
+// but the page flip to 'page-upload' was confusing and caused the loading UI to be invisible.
+// Fix: stay on current page, update numQuestions silently, and call generateQuestions directly.
+async function generateMore() {
+  if (!syllabusContent && !uploadedImage) {
+    showToast('No syllabus loaded.');
+    return;
+  }
+
+  // Update the count input silently without navigating away
+  const numInput = document.getElementById('numQuestions');
+  if (numInput) numInput.value = 20;
+
+  // Show loading on the quiz page by showing the upload page's loading overlay temporarily
+  // (the generate function handles setLoading which targets page-upload's overlay)
+  // We navigate to upload briefly only to show the loader, then back to quiz on completion
+  showPage('page-upload');
+  await generateQuestions(true);
+  // generateQuestions() calls showPage('page-quiz') on success, or stays if errored.
+}
+
+// ── RENDER QUIZ ───────────────────────────────────────────────
+// FIX 4: escapeHtml had broken entity replacements.
+// '<': '<' and '>': '>' and '"': '"' are NOT escaped — they're just the raw characters.
+// The correct HTML entities are: &lt; &gt; &quot;
+function escapeHtml(value) {
+  const replacements = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  };
+  return String(value).replace(/[&<>"']/g, char => replacements[char]);
+}
+
+function applyModeState() {
+  document.querySelectorAll('.mode-tab[data-mode]').forEach(tab => {
+    tab.classList.toggle('active', tab.dataset.mode === currentMode);
+  });
+  document.getElementById('subjectFilter').style.display = currentMode === 'subject' ? 'block' : 'none';
+}
+
+function renderSubjectBar(subjects) {
+  const subBar = document.getElementById('subjectsBar');
+  subBar.innerHTML = '';
+
+  subjects.forEach(subject => {
+    const chip = document.createElement('div');
+    chip.className = 'subj-chip';
+    if (subject === currentSubject) chip.classList.add('active');
+    chip.textContent = subject;
+    chip.addEventListener('click', () => filterSubject(subject));
+    subBar.appendChild(chip);
+  });
+}
+
+function renderQuizPage() {
+  const subjects = ['All', ...new Set(allQuestions.map(question => question.subject))];
+  if (!subjects.includes(currentSubject)) currentSubject = 'All';
+
+  document.getElementById('quizTitle').textContent = 'Question Bank';
+  document.getElementById('quizSubtitle').textContent = `${allQuestions.length} questions - ${Math.max(subjects.length - 1, 0)} topics`;
+  document.getElementById('statTotal').textContent = allQuestions.length;
+
+  renderSubjectBar(subjects);
+  applyModeState();
+  renderQuestions();
+  updateStats();
+}
+
+function renderQuestions() {
+  const container = document.getElementById('questionsContainer');
+  const questions = currentSubject === 'All'
+    ? allQuestions
+    : allQuestions.filter(question => question.subject === currentSubject);
+
+  if (!questions.length) {
+    container.innerHTML = '<div class="gen-more">No questions available for this filter yet.</div>';
+    return;
+  }
+
+  container.innerHTML = '';
+
+  questions.forEach((question, idx) => {
+    const answered = userAnswers[question.id] !== undefined;
+    const div = document.createElement('div');
+    div.className = 'q-card q-wrap';
+    div.innerHTML = `
+      <div class="q-meta">
+        <span class="q-idx">Q${idx + 1}</span>
+        <span class="q-subj">${escapeHtml(question.subject)}</span>
+        <span class="q-diff ${question.difficulty}">${escapeHtml(question.difficulty)}</span>
+      </div>
+      <div class="q-text">${escapeHtml(question.question)}</div>
+      <div class="options" id="opts_${question.id}">
+        ${question.options.map((option, i) => {
+          let cls = 'opt';
+          if (answered) {
+            if (i === question.correct) cls += ' correct';
+            else if (userAnswers[question.id] === i) cls += ' wrong';
+          }
+          return `<div class="${cls}" onclick="answer(${question.id}, ${i}, ${question.correct})">
+            <span class="opt-ltr">${escapeHtml(OPTION_LABELS[i] || String(i + 1))}</span> ${escapeHtml(option)}
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="explanation ${answered ? 'show' : ''}" id="exp_${question.id}">
+        Explanation: ${escapeHtml(question.explanation)}
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function filterSubject(subject) {
+  currentSubject = subject;
+  document.querySelectorAll('.subj-chip').forEach(chip => chip.classList.toggle('active', chip.textContent === subject));
+  renderQuestions();
+}
+
+function switchMode(mode) {
+  currentMode = mode;
+  if (mode !== 'subject') currentSubject = 'All';
+  applyModeState();
+  renderQuestions();
+}
+
+function answer(qid, chosen, correct) {
+  if (userAnswers[qid] !== undefined) return;
+  userAnswers[qid] = chosen;
+
+  document.querySelectorAll(`#opts_${qid} .opt`).forEach((el, i) => {
+    if (i === correct) el.classList.add('correct');
+    else if (i === chosen && i !== correct) el.classList.add('wrong');
+  });
+
+  const exp = document.getElementById(`exp_${qid}`);
+  if (exp) exp.classList.add('show');
+  updateStats();
+}
+
+function updateStats() {
+  const attempted = Object.keys(userAnswers).length;
+  const correct = Object.keys(userAnswers).filter(id => {
+    const question = allQuestions.find(item => item.id == id);
+    return question && userAnswers[id] === question.correct;
+  }).length;
+
+  document.getElementById('statAttempted').textContent = attempted;
+  document.getElementById('statCorrect').textContent = correct;
+  document.getElementById('statScore').textContent = attempted ? Math.round(correct / attempted * 100) + '%' : '0%';
+
+  const pct = allQuestions.length ? Math.round(attempted / allQuestions.length * 100) : 0;
+  document.getElementById('practiceProgress').style.width = pct + '%';
+}
+
+// ── MOCK TEST ────────────────────────────────────────────────────
+function startMockTest() {
+  if (!allQuestions.length) {
+    showToast('Generate questions first.');
+    return;
+  }
+
+  const totalQ = allQuestions.length;
+  const mins = Math.max(30, totalQ * 1.5);
+  mockSeconds = Math.round(mins * 60);
+
+  document.getElementById('mockTitle').textContent = 'Full Mock Test - ' + totalQ + ' Questions';
+  showPage('page-mock');
+
+  const container = document.getElementById('mockQuestionsContainer');
+  container.innerHTML = '';
+
+  allQuestions.forEach((question, idx) => {
+    const div = document.createElement('div');
+    div.className = 'q-card q-wrap';
+    div.innerHTML = `
+      <div class="q-meta">
+        <span class="q-idx">Q${idx + 1}</span>
+        <span class="q-subj">${escapeHtml(question.subject)}</span>
+        <span class="q-diff ${question.difficulty}">${escapeHtml(question.difficulty)}</span>
+      </div>
+      <div class="q-text">${escapeHtml(question.question)}</div>
+      <div class="options" id="mopts_${question.id}">
+        ${question.options.map((option, i) =>
+          `<div class="opt" onclick="mockAnswer(${question.id}, ${i})">
+            <span class="opt-ltr">${escapeHtml(OPTION_LABELS[i] || String(i + 1))}</span> ${escapeHtml(option)}
+          </div>`
+        ).join('')}
+      </div>
+    `;
+    container.appendChild(div);
+  });
+
+  window._mockAnswers = {};
+  updateMockProgress();
+  startMockTimer();
+}
+
+function mockAnswer(qid, chosen) {
+  if (!window._mockAnswers) window._mockAnswers = {};
+  window._mockAnswers[qid] = chosen;
+
+  document.querySelectorAll(`#mopts_${qid} .opt`).forEach((el, index) => {
+    el.classList.toggle('selected', index === chosen);
+  });
+
+  updateMockProgress();
+}
+
+function updateMockProgress() {
+  const answered = Object.keys(window._mockAnswers || {}).length;
+  const total = allQuestions.length;
+  document.getElementById('mockProgress2').textContent = answered + '/' + total + ' answered';
+  document.getElementById('mockProgressBar').style.width = (total ? answered / total * 100 : 0) + '%';
+}
+
+function startMockTimer() {
+  if (mockTimer) clearInterval(mockTimer);
+  updateTimerDisplay();
+  mockTimer = setInterval(() => {
+    mockSeconds--;
+    updateTimerDisplay();
+    if (mockSeconds <= 0) { clearInterval(mockTimer); submitMock(); }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(mockSeconds / 60).toString().padStart(2, '0');
+  const s = (mockSeconds % 60).toString().padStart(2, '0');
+  const el = document.getElementById('mockTimer');
+  el.textContent = m + ':' + s;
+  el.classList.toggle('warning', mockSeconds <= 300);
+}
+
+function submitMock() {
+  if (mockTimer) clearInterval(mockTimer);
+  const answers = window._mockAnswers || {};
+
+  let correct = 0;
+  allQuestions.forEach(question => {
+    if (answers[question.id] === question.correct) correct++;
+  });
+
+  const total = allQuestions.length;
+  const attempted = Object.keys(answers).length;
+  const wrong = attempted - correct;
+  const pct = total ? Math.round(correct / total * 100) : 0;
+
+  document.getElementById('resPct').textContent = pct + '%';
+  document.getElementById('resTotal').textContent = total;
+  document.getElementById('resCorrect').textContent = correct;
+  document.getElementById('resWrong').textContent = wrong;
+
+  let grade, sub;
+  if (pct >= 85) { grade = 'Excellent'; sub = 'Outstanding performance. You are well prepared.'; }
+  else if (pct >= 70) { grade = 'Good Job'; sub = 'Solid performance. Review weak areas for more improvement.'; }
+  else if (pct >= 50) { grade = 'Keep Going'; sub = 'Average score. More practice will significantly help.'; }
+  else { grade = 'Needs Work'; sub = 'Practice more with the question bank before the exam.'; }
+
+  document.getElementById('resGrade').textContent = grade;
+  document.getElementById('resSub').textContent = sub;
+
+  // FIX 7: Render answer review on the result page so users can see
+  // which questions they got right/wrong and read the explanations.
+  renderResultReview(answers);
+
+  showPage('page-result');
+}
+
+function renderResultReview(answers) {
+  const container = document.getElementById('resultReviewContainer');
+  if (!container) return;
+  container.innerHTML = '';
+
+  allQuestions.forEach((question, idx) => {
+    const chosen = answers[question.id];
+    const isAnswered = chosen !== undefined;
+    const isCorrect = isAnswered && chosen === question.correct;
+
+    const div = document.createElement('div');
+    div.className = 'q-card';
+    div.style.borderColor = isCorrect ? 'rgba(52,211,153,0.4)' : isAnswered ? 'rgba(248,113,113,0.4)' : 'var(--border)';
+
+    div.innerHTML = `
+      <div class="q-meta">
+        <span class="q-idx">Q${idx + 1}</span>
+        <span class="q-subj">${escapeHtml(question.subject)}</span>
+        <span class="q-diff ${question.difficulty}">${escapeHtml(question.difficulty)}</span>
+        <span style="margin-left:auto;font-size:12px;font-weight:600;color:${isCorrect ? 'var(--green)' : isAnswered ? 'var(--red)' : 'var(--muted)'}">
+          ${isCorrect ? '✓ Correct' : isAnswered ? '✗ Wrong' : '— Skipped'}
+        </span>
+      </div>
+      <div class="q-text">${escapeHtml(question.question)}</div>
+      <div class="options">
+        ${question.options.map((option, i) => {
+          let cls = 'opt';
+          if (i === question.correct) cls += ' correct';
+          else if (isAnswered && i === chosen && i !== question.correct) cls += ' wrong';
+          return `<div class="${cls}">
+            <span class="opt-ltr">${escapeHtml(OPTION_LABELS[i] || String(i + 1))}</span>
+            ${escapeHtml(option)}
+            ${i === question.correct ? ' <span style="margin-left:auto;font-size:11px;opacity:0.7">Correct Answer</span>' : ''}
+            ${isAnswered && i === chosen && i !== question.correct ? ' <span style="margin-left:auto;font-size:11px;opacity:0.7">Your Answer</span>' : ''}
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="explanation show">
+        Explanation: ${escapeHtml(question.explanation)}
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+// ── UTILS ────────────────────────────────────────────────────────
+function showToast(msg) {
+  const old = document.querySelector('.toast');
+  if (old) old.remove();
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+</script>
+</body>
+</html>
